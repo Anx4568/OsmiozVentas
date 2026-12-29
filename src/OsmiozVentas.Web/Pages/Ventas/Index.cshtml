@@ -13,6 +13,11 @@
 }
 else if (Model.Ventas is not null)
 {
+    <dl class="resumen">
+        <div><dt>Ventas registradas</dt><dd>@Formato.Numero(Model.Registradas.Count)</dd></div>
+        <div><dt>Entradas vendidas</dt><dd>@Formato.Numero(Model.Registradas.Sum(v => v.Cantidad))</dd></div>
+        <div class="resumen__total"><dt>Importe total</dt><dd>@Formato.Soles(Model.Registradas.Sum(v => v.ImporteTotal))</dd></div>
+    </dl>
     <table class="tabla">
         <thead>
             <tr>
@@ -34,15 +39,15 @@ else if (Model.Ventas is not null)
             {
                 <tr class="@(venta.Anulada ? "anulada" : "")">
                     <td data-titulo="Ticket" class="serie">@Formato.Serie(venta.Id)</td>
-                    <td data-titulo="Evento">@venta.Evento</td>
+                    <td data-titulo="Evento" class="tabla__evento">@venta.Evento</td>
                     @if (esAdmin)
                     {
                         <td data-titulo="Vendedor">@venta.Vendedor</td>
                     }
-                    <td data-titulo="Vendida">@Formato.Fecha(venta.FechaVenta), @Formato.Hora(venta.FechaVenta)</td>
+                    <td data-titulo="Vendida"><span class="tabla__fecha">@Formato.Fecha(venta.FechaVenta) <small>@Formato.Hora(venta.FechaVenta)</small></span></td>
                     <td data-titulo="Entradas" class="numero">@venta.Cantidad</td>
-                    <td data-titulo="Total" class="numero">@Formato.Soles(venta.ImporteTotal)</td>
-                    <td data-titulo="Estado"><span class="estado @(venta.Anulada ? "estado--anulada" : "")">@venta.Estado</span></td>
+                    <td data-titulo="Total" class="numero tabla__total">@Formato.Soles(venta.ImporteTotal)</td>
+                    <td data-titulo="Estado"><span class="estado @(venta.Anulada ? "estado--anulada" : "estado--registrada")">@venta.Estado</span></td>
                     <td class="acciones">
                         <a asp-page="/Ventas/Ticket" asp-route-id="@venta.Id" aria-label="Ver ticket @Formato.Serie(venta.Id)">Ver ticket</a>
                         @if (esAdmin && !venta.Anulada)

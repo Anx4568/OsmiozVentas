@@ -130,6 +130,26 @@ public sealed class WebTests : IDisposable
     }
 
     [Fact]
+    public async Task El_resumen_de_ventas_no_cuenta_las_anuladas()
+    {
+        await IniciarSesionAsync(Roles.Vendedor);
+        var venta = new VentaDto(1, 1, Evento.Nombre, Evento.FechaEvento, "Víctor", 3, 240m, DateTime.UtcNow, "Registrada", null);
+        _api.Responder = _ => Json(HttpStatusCode.OK, new[]
+        {
+            venta,
+            venta with { Id = 2, Cantidad = 1, ImporteTotal = 80m },
+            venta with { Id = 3, Cantidad = 5, ImporteTotal = 400m, Estado = "Anulada", FechaAnulacion = DateTime.UtcNow }
+        });
+
+        var html = await LeerAsync(await _navegador.GetAsync("/Ventas"));
+
+        Assert.Contains("<dt>Ventas registradas</dt><dd>2</dd>", html);
+        Assert.Contains("<dt>Entradas vendidas</dt><dd>4</dd>", html);
+        Assert.Contains("<dt>Importe total</dt><dd>S/ 320.00</dd>", html);
+        Assert.Contains("N.º 00003", html);
+    }
+
+    [Fact]
     public async Task El_admin_no_llega_al_formulario_de_venta()
     {
         await IniciarSesionAsync(Roles.Admin);

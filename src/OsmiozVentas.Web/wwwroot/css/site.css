@@ -463,67 +463,197 @@ input.input-validation-error:not([type=checkbox]) {
 }
 .paginacion [aria-disabled=true] { opacity: 0.5; }
 
-/* ---------- Tabla de ventas ---------- */
-.tabla {
-    width: 100%;
-    border-collapse: collapse;
+/* ---------- Resumen de ventas ---------- */
+.resumen {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1.5fr;
+    gap: 0.75rem;
+    margin: 0 0 1rem;
+}
+.resumen div {
+    min-width: 0;
+    padding: 0.75rem 1rem;
     border-radius: 8px;
     background: var(--blanco);
 }
+.resumen .resumen__total { background: var(--amarillo); }
+.resumen dt { font-size: 0.875rem; }
+.resumen dd {
+    margin: 0;
+    font: 700 clamp(1.375rem, 4vw, 2rem)/1.2 var(--titulos);
+    font-stretch: condensed;
+    overflow-wrap: anywhere;
+}
+
+/* ---------- Tabla de ventas ---------- */
+.tabla {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 0.5rem;
+    margin-top: -0.5rem;
+    font-size: 0.9375rem;
+}
 .tabla th, .tabla td {
-    padding: 0.625rem 0.75rem;
-    border-bottom: 1px solid var(--linea);
+    padding: 0.625rem 0.375rem;
     text-align: left;
 }
 .tabla th {
+    background: var(--verde);
+    color: var(--blanco);
+    font-size: 0.8125rem;
+}
+.tabla td { background: var(--blanco); }
+.tabla tbody tr:hover td { background: #f2f7f5; }
+.tabla tr > :first-child {
+    padding-left: 0.875rem;
+    border-radius: 8px 0 0 8px;
+}
+.tabla tr > :last-child {
+    padding-right: 0.625rem;
+    border-radius: 0 8px 8px 0;
+}
+.tabla .numero { text-align: right; }
+.tabla .serie {
     color: var(--suave);
-    font-size: 0.875rem;
+    font: 700 0.9375rem var(--titulos);
 }
-.tabla .numero {
-    text-align: right;
-    font-variant-numeric: tabular-nums;
-}
-.tabla .anulada { color: var(--suave); }
-.estado--anulada {
-    color: var(--rojo);
+.tabla__evento {
     font-weight: 700;
+    overflow-wrap: break-word;
 }
-.acciones { white-space: nowrap; }
+.tabla__fecha { white-space: nowrap; }
+.tabla__fecha small {
+    display: block;
+    color: var(--suave);
+}
+.tabla__total { font: 700 1.1875rem var(--titulos); }
+.tabla tbody .anulada td {
+    background: #f3f5f4;
+    color: var(--suave);
+}
+/* Los estados se distinguen por color, símbolo y forma. */
+.estado {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.estado--registrada {
+    border: 1px solid transparent;
+    border-radius: 1rem;
+    background: #d8ebe2;
+    color: var(--verde);
+}
+.estado--registrada::before { content: "✓ "; }
+.estado--anulada {
+    border: 1px dashed var(--rojo);
+    background: var(--blanco);
+    color: var(--rojo);
+}
+.estado--anulada::before { content: "✕ "; }
+.acciones { text-align: right; }
 .acciones a {
     display: inline-flex;
+    justify-content: center;
     align-items: center;
     min-height: 44px;
-    padding: 0 0.5rem;
+    margin: 0.125rem;
+    padding: 0 0.625rem;
+    border: 1px solid var(--verde);
+    border-radius: 4px;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
 }
-.acciones .peligro { color: var(--rojo); }
+.acciones a:hover { background: var(--fondo); }
+.acciones .peligro {
+    border-color: var(--rojo);
+    color: var(--rojo);
+}
 
-/* En pantallas estrechas cada fila de la tabla es una tarjeta. */
-@media (max-width: 62rem) {
-    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; }
-    .tabla { background: none; }
+/* Con menos ancho, los botones de cada fila se apilan. */
+@media (max-width: 68rem) {
+    .tabla .acciones a {
+        display: flex;
+        margin-block: 0.25rem;
+    }
+}
+
+/* Pantallas medianas: tabla más compacta para que quepan las 8 columnas. */
+@media screen and (max-width: 62rem) {
+    .tabla { font-size: 0.875rem; }
+    .tabla th, .tabla td { padding-inline: 0.25rem; }
+    .tabla__total { font-size: 1.0625rem; }
+    .tabla .acciones a { padding: 0 0.5rem; }
+    .estado { padding-inline: 0.375rem; }
+}
+
+/* Por debajo de 800px cada venta es una tarjeta con la etiqueta encima del dato. */
+@media screen and (max-width: 50rem) {
+    .tabla, .tabla tbody { display: block; }
     .tabla thead { display: none; }
     .tabla tr {
-        margin-bottom: 1rem;
-        padding: 0.5rem 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+        margin-top: 0.75rem;
+        padding: 1rem;
         border-radius: 8px;
         background: var(--blanco);
     }
-    .tabla td {
-        display: flex;
-        justify-content: space-between;
-        gap: 1rem;
-        padding: 0.25rem 1rem;
-        border: 0;
-        text-align: right;
+    .tabla tbody .anulada { background: #f3f5f4; }
+    .tabla tbody tr > td:nth-child(n) {
+        white-space: normal;
+        padding: 0;
+        border-radius: 0;
+        background: none;
+        text-align: left;
         overflow-wrap: anywhere;
     }
     .tabla td::before {
         content: attr(data-titulo);
-        flex: none;
+        display: inline-block; /* así el tachado del total anulado no la alcanza */
+        width: 100%;
         color: var(--suave);
-        font-size: 0.875rem;
+        font: 400 0.8125rem "Segoe UI", system-ui, sans-serif;
     }
-    .tabla .acciones { justify-content: flex-end; }
+    .tabla .serie { order: -3; }
+    .tabla td[data-titulo=Estado] { order: -2; }
+    .tabla .tabla__evento {
+        order: -1;
+        grid-column: 1 / -1;
+        font-size: 1.125rem;
+    }
+    .tabla tbody tr > .tabla__total:nth-child(n) {
+        grid-column: 1 / -1;
+        padding: 0.375rem 0.75rem;
+        border-radius: 4px;
+        background: var(--amarillo);
+        color: var(--tinta);
+        font-size: 1.5rem;
+    }
+    .tabla__total::before { color: var(--tinta) !important; }
+    .tabla tbody .anulada > .tabla__total:nth-child(n) { background: var(--gris); }
+    .tabla tbody tr .acciones {
+        display: flex;
+        grid-column: 1 / -1;
+        gap: 0.5rem;
+    }
+    .tabla td.acciones::before { content: none; }
+    .tabla .acciones a {
+        flex: 1;
+        margin: 0;
+    }
+}
+
+@media (max-width: 30rem) {
+    .resumen {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+    .resumen div { padding: 0.5rem 0.75rem; }
+    .resumen .resumen__total { grid-column: 1 / -1; }
 }
 
 /* En móvil el talón baja y el troquel es horizontal. */
