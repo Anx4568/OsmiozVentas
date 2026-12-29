@@ -42,6 +42,24 @@ public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
         return cliente;
     }
 
+    /// <summary>Inserta un evento propio para que cada prueba controle su cupo.</summary>
+    public async Task<int> CrearEventoAsync(int capacidad, decimal precio = 50m, bool activo = true, int dias = 30)
+    {
+        await using var conexion = new SqlConnection(CadenaConexion);
+        await conexion.OpenAsync();
+        await using var comando = new SqlCommand(
+            """
+            INSERT INTO dbo.Eventos (Nombre, FechaEvento, PrecioEntrada, CapacidadTotal, Activo)
+            OUTPUT INSERTED.Id
+            VALUES (N'Evento de prueba', DATEADD(DAY, @dias, SYSUTCDATETIME()), @precio, @capacidad, @activo)
+            """, conexion);
+        comando.Parameters.AddWithValue("@dias", dias);
+        comando.Parameters.AddWithValue("@precio", precio);
+        comando.Parameters.AddWithValue("@capacidad", capacidad);
+        comando.Parameters.AddWithValue("@activo", activo);
+        return (int)(await comando.ExecuteScalarAsync())!;
+    }
+
     async Task IAsyncLifetime.InitializeAsync()
     {
         await EjecutarAsync(Servidor, $"CREATE DATABASE [{_baseDatos}]");

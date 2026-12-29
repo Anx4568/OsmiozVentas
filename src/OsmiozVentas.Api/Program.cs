@@ -26,6 +26,7 @@ builder.Services.AddOptions<JwtOptions>()
 builder.Services.AddSingleton<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<EventoService>();
+builder.Services.AddScoped<VentaService>();
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
 builder.Services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)
