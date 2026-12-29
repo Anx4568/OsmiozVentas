@@ -28,4 +28,43 @@ sqlcmd -S "(localdb)\MSSQLLocalDB" -E -b -f 65001 -d OsmiozVentas -i database/03
 
 Los scripts se pueden repetir sin perder datos. `-f 65001` conserva las tildes.
 
+## API
+
+La clave que firma los tokens no está en el repositorio. Configúrala una vez con un texto aleatorio de 32 caracteres o más:
+
+```
+dotnet user-secrets set "Jwt:Clave" "<texto aleatorio>" --project src/OsmiozVentas.Api
+dotnet run --project src/OsmiozVentas.Api
+```
+
+Queda en `http://localhost:5100`. Si falta la clave, la API no arranca y muestra cómo configurarla.
+Para usar otro SQL Server, cambia `ConnectionStrings:OsmiozVentas` con el mismo comando.
+
+### Usuarios de prueba
+
+| Usuario | Contraseña | Rol |
+|---|---|---|
+| `admin` | `Admin123!` | Admin |
+| `vendedor1` | `Vendedor123!` | Vendedor |
+| `vendedor2` | `Vendedor123!` | Vendedor |
+
+### Obtener un token
+
+`POST /api/auth/login` con este cuerpo:
+
+```json
+{ "nombreUsuario": "vendedor1", "password": "Vendedor123!" }
+```
+
+La respuesta incluye `token`, que se envía en las demás peticiones como `Authorization: Bearer <token>`.
+
+## Pruebas
+
+```
+dotnet test
+```
+
+Usan SQL Server real: cada clase crea una base temporal con los scripts de `database` y la elimina al terminar.
+Por defecto usan LocalDB; para otro servidor, define `OSMIOZ_TEST_SQL` con su cadena de conexión.
+
 En construcción: la guía completa se añade a medida que avanza el proyecto.
