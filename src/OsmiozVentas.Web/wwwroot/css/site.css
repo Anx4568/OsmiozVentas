@@ -29,6 +29,7 @@ main {
     padding: 2rem 1rem 3rem;
 }
 main:has(.boleto--venta, .boleto--ticket) { max-width: 50rem; }
+main:has(.panel) { max-width: 36rem; }
 main:focus { outline: none; }
 h1, h2 {
     font-family: var(--titulos);
@@ -66,6 +67,13 @@ a {
 }
 .saltar:focus { top: 0.5rem; }
 .titulo { margin-bottom: 1.5rem; }
+.titulo:has(.boton) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+}
 .volver {
     display: inline-flex;
     align-items: center;

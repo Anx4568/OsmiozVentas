@@ -21,5 +21,9 @@
         {
             <a class="boton boton--principal" asp-page="/Vender" asp-route-id="@Model.Id" aria-label="Vender entradas para @Model.Nombre">Vender</a>
         }
+        @if (User.IsInRole(Roles.Admin))
+        {
+            <a class="boton" asp-page="/Eventos/Editar" asp-route-id="@Model.Id" aria-label="Editar @Model.Nombre">Editar</a>
+        }
     </div>
 </article>

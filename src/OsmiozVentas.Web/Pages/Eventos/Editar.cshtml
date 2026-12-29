@@ -1,0 +1,49 @@
+@page "{id:int?}"
+@model EditarModel
+@{
+    ViewData["Title"] = Model.EsNuevo ? "Crear evento" : "Editar evento";
+}
+<div class="titulo">
+    <a class="volver" asp-page="/Index">Volver a eventos</a>
+    <h1>@ViewData["Title"]</h1>
+</div>
+@if (Model.EsNuevo || Model.Evento is not null)
+{
+    <div class="panel">
+        <form method="post" class="formulario" data-enviar-una-vez>
+            <div class="campo">
+                <label asp-for="Nombre"></label>
+                <input asp-for="Nombre" maxlength="150" required />
+                <span class="campo__error" asp-validation-for="Nombre"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Fecha"></label>
+                <input asp-for="Fecha" type="datetime-local" asp-format="{0:yyyy-MM-ddTHH:mm}" required />
+                <span class="campo__error" asp-validation-for="Fecha"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Precio"></label>
+                <input asp-for="Precio" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" required />
+                <span class="campo__error" asp-validation-for="Precio"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Capacidad"></label>
+                <input asp-for="Capacidad" type="number" min="@Math.Max(1, Model.Evento?.Vendidas ?? 1)" max="1000000" step="1" inputmode="numeric" required />
+                <span class="campo__error" asp-validation-for="Capacidad"></span>
+                @if (Model.Evento is { Vendidas: > 0 } conVentas)
+                {
+                    <small>Ya hay @Formato.Entradas(conVentas.Vendidas) en ventas registradas. Un cambio de precio solo afecta a las ventas nuevas.</small>
+                }
+            </div>
+            <button class="boton boton--principal" type="submit">@(Model.EsNuevo ? "Crear evento" : "Guardar cambios")</button>
+        </form>
+    </div>
+}
+@if (Model.Evento is { } evento)
+{
+    <form method="post" asp-page-handler="Estado" asp-route-id="@evento.Id" class="botonera" data-enviar-una-vez>
+        <input type="hidden" name="activo" value="@(evento.Activo ? "false" : "true")" />
+        <button class="boton" type="submit">@(evento.Activo ? "Desactivar evento" : "Activar evento")</button>
+        <small>@(evento.Activo ? "Dejará de venderse. Sus ventas se conservan y puedes volver a activarlo." : "Ahora está inactivo y no se puede vender.")</small>
+    </form>
+}

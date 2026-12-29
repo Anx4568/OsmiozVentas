@@ -11,6 +11,7 @@ builder.Services.AddRazorPages(options =>
     options.Conventions.AllowAnonymousToPage("/Error");
     options.Conventions.AuthorizePage("/Vender", Roles.Vendedor);
     options.Conventions.AuthorizePage("/Ventas/Anular", Roles.Admin);
+    options.Conventions.AuthorizePage("/Eventos/Editar", Roles.Admin);
 }).AddMvcOptions(options =>
     options.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((_, _) => "Escribe un valor válido."));
 
@@ -38,6 +39,13 @@ var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
     app.UseExceptionHandler("/Error");
+
+// Formato fijo: los precios se leen igual sea cual sea el idioma del servidor o del navegador.
+app.UseRequestLocalization(options =>
+{
+    options.SetDefaultCulture("es-PE");
+    options.RequestCultureProviders.Clear();
+});
 
 app.UseStatusCodePagesWithReExecute("/Error", "?codigo={0}");
 

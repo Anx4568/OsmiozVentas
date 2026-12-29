@@ -87,6 +87,29 @@ public sealed class WebTests : IDisposable
     }
 
     [Fact]
+    public async Task Al_crear_un_evento_la_hora_de_Lima_se_envia_en_UTC_y_el_precio_con_decimales()
+    {
+        await IniciarSesionAsync(Roles.Admin);
+        string? enviado = null;
+        _api.Responder = p =>
+        {
+            if (p.Method == HttpMethod.Get)
+                return Json(HttpStatusCode.OK, new[] { Evento });
+            enviado = new StreamReader(p.Content!.ReadAsStream()).ReadToEnd();
+            return Json(HttpStatusCode.Created, Evento);
+        };
+
+        var html = await EnviarAsync("/Eventos/Editar", new()
+        {
+            ["Nombre"] = "Feria", ["Fecha"] = "2030-01-15T20:00", ["Precio"] = "80.50", ["Capacidad"] = "10"
+        });
+
+        Assert.Contains("Evento creado", html);
+        Assert.Contains("2030-01-16T01:00:00Z", enviado);
+        Assert.Contains("80.50", enviado);
+    }
+
+    [Fact]
     public async Task El_admin_no_llega_al_formulario_de_venta()
     {
         await IniciarSesionAsync(Roles.Admin);

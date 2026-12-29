@@ -16,7 +16,7 @@
         <header class="cabecera">
             <a class="marca" asp-page="/Index">Osmioz<span>Ventas</span></a>
             <nav class="menu" aria-label="Principal">
-                <a asp-page="/Index" aria-current="@(pagina is "/Index" or "/Vender" ? "page" : null)">Eventos</a>
+                <a asp-page="/Index" aria-current="@(pagina is "/Index" or "/Vender" or "/Eventos/Editar" ? "page" : null)">Eventos</a>
                 <a asp-page="/Ventas/Index" aria-current="@(pagina?.StartsWith("/Ventas") == true ? "page" : null)">@(esAdmin ? "Ventas" : "Mis ventas")</a>
             </nav>
             <form class="sesion" method="post" asp-page="/Login" asp-page-handler="Salir">
@@ -30,7 +30,7 @@
         {
             <p class="aviso aviso--exito" role="status">@exito</p>
         }
-        @if (ViewData["Error"] is string error)
+        @if ((ViewData["Error"] ?? TempData["Error"]) is string error)
         {
             <p class="aviso aviso--error" role="alert">@error</p>
         }

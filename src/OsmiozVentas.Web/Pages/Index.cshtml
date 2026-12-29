@@ -5,6 +5,10 @@
 }
 <div class="titulo">
     <h1>Eventos</h1>
+    @if (User.IsInRole(Roles.Admin))
+    {
+        <a class="boton boton--principal" asp-page="/Eventos/Editar">Crear evento</a>
+    }
 </div>
 @if (Model.Eventos is { Count: 0 })
 {

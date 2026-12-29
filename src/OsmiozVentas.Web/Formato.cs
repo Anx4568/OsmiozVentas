@@ -10,6 +10,9 @@ public static class Formato
 
     public static DateTime EnLima(DateTime utc) => TimeZoneInfo.ConvertTimeFromUtc(utc, Lima);
 
+    public static DateTime DesdeLima(DateTime lima) =>
+        TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(lima, DateTimeKind.Unspecified), Lima);
+
     public static string Fecha(DateTime utc) => EnLima(utc).ToString("d MMM yyyy", Peru);
 
     /// <summary>Por ejemplo: "Martes 26 de enero de 2027, 19:00".</summary>

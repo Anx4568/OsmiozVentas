@@ -25,6 +25,15 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> logger)
     public Task<Resultado<EventoDto>> EventoAsync(int id, CancellationToken ct) =>
         EnviarAsync<EventoDto>(HttpMethod.Get, $"api/eventos/{id}", ct);
 
+    /// <param name="id">null crea un evento nuevo.</param>
+    public Task<Resultado<EventoDto>> GuardarEventoAsync(int? id, GuardarEventoRequest evento, CancellationToken ct) =>
+        id is null
+            ? EnviarAsync<EventoDto>(HttpMethod.Post, "api/eventos", ct, evento)
+            : EnviarAsync<EventoDto>(HttpMethod.Put, $"api/eventos/{id}", ct, evento);
+
+    public Task<Resultado<object>> CambiarEstadoEventoAsync(int id, bool activo, CancellationToken ct) =>
+        EnviarAsync<object>(HttpMethod.Patch, $"api/eventos/{id}/estado", ct, new { activo });
+
     public Task<Resultado<List<VentaDto>>> VentasAsync(CancellationToken ct) =>
         EnviarAsync<List<VentaDto>>(HttpMethod.Get, "api/ventas", ct);
 
@@ -52,6 +61,9 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> logger)
 
             if (respuesta.StatusCode == HttpStatusCode.Unauthorized && !esLogin)
                 throw new SesionCaducadaException();
+
+            if (respuesta.StatusCode == HttpStatusCode.NoContent)
+                return new Resultado<T>(default, null, respuesta.StatusCode);
 
             if (respuesta.IsSuccessStatusCode)
                 return new Resultado<T>(await respuesta.Content.ReadFromJsonAsync<T>(ct), null, respuesta.StatusCode);
