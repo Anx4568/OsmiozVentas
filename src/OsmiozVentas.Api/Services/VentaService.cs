@@ -68,6 +68,23 @@ public class VentaService(VentasDbContext db)
         }
     }
 
+    /// <summary>
+    /// Anula la venta solo si sigue registrada. La condición y el cambio van en un único UPDATE,
+    /// así que dos anulaciones simultáneas no pueden tener éxito a la vez. Las entradas vuelven
+    /// al cupo solas porque este solo cuenta las ventas registradas.
+    /// </summary>
+    /// <returns>false si la venta no existe o ya estaba anulada.</returns>
+    public async Task<bool> AnularAsync(int id, int adminId, CancellationToken ct)
+    {
+        var filas = await db.Ventas
+            .Where(v => v.Id == id && v.Estado == EstadosVenta.Registrada)
+            .ExecuteUpdateAsync(cambios => cambios
+                .SetProperty(v => v.Estado, EstadosVenta.Anulada)
+                .SetProperty(v => v.FechaAnulacion, DateTime.UtcNow)
+                .SetProperty(v => v.AnuladaPorId, adminId), ct);
+        return filas == 1;
+    }
+
     /// <param name="vendedorId">Limita a las ventas de ese vendedor; null devuelve todas.</param>
     public Task<List<VentaDto>> ListarAsync(int? vendedorId, CancellationToken ct) =>
         Visibles(vendedorId)

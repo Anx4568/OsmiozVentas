@@ -60,6 +60,25 @@ public class VentasController(VentaService ventas) : ControllerBase
             : venta;
     }
 
+    /// <summary>POST y no DELETE: la venta no se borra, cambia de estado y sigue consultable.</summary>
+    [HttpPost("{id:int}/anulacion")]
+    [Authorize(Roles = Roles.Admin)]
+    [ProducesResponseType<VentaDto>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    public async Task<ActionResult<VentaDto>> Anular(int id, CancellationToken ct)
+    {
+        var anulada = await ventas.AnularAsync(id, UsuarioId, ct);
+        var venta = await ventas.ObtenerAsync(id, FiltroVendedor, ct);
+
+        if (venta is null)
+            return Problem(statusCode: StatusCodes.Status404NotFound, title: "La venta no existe.");
+
+        return anulada
+            ? venta
+            : Problem(statusCode: StatusCodes.Status409Conflict, title: "La venta ya estaba anulada.");
+    }
+
     private static string MensajeSinCupo(int disponibles) => disponibles switch
     {
         0 => "Las entradas están agotadas.",
