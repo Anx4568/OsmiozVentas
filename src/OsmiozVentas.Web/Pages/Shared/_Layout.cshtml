@@ -4,12 +4,38 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>@ViewData["Title"] · OsmiozVentas</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/icono.svg" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
 <body>
-    <main>
+    <a class="saltar" href="#contenido">Saltar al contenido</a>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        var esAdmin = User.IsInRole(Roles.Admin);
+        var pagina = ViewContext.RouteData.Values["page"]?.ToString();
+        <header class="cabecera">
+            <a class="marca" asp-page="/Index">Osmioz<span>Ventas</span></a>
+            <nav class="menu" aria-label="Principal">
+                <a asp-page="/Index" aria-current="@(pagina is "/Index" or "/Vender" ? "page" : null)">Eventos</a>
+                <a asp-page="/Ventas/Index" aria-current="@(pagina?.StartsWith("/Ventas") == true ? "page" : null)">@(esAdmin ? "Ventas" : "Mis ventas")</a>
+            </nav>
+            <form class="sesion" method="post" asp-page="/Login" asp-page-handler="Salir">
+                <span class="sesion__usuario">@User.Identity.Name <small>@(esAdmin ? "Admin" : "Vendedor")</small></span>
+                <button class="boton boton--discreto" type="submit">Cerrar sesión</button>
+            </form>
+        </header>
+    }
+    <main id="contenido" tabindex="-1">
+        @if (TempData["Exito"] is string exito)
+        {
+            <p class="aviso aviso--exito" role="status">@exito</p>
+        }
+        @if (ViewData["Error"] is string error)
+        {
+            <p class="aviso aviso--error" role="alert">@error</p>
+        }
         @RenderBody()
     </main>
-    @await RenderSectionAsync("Scripts", required: false)
+    <script src="~/js/site.js" asp-append-version="true" defer></script>
 </body>
 </html>

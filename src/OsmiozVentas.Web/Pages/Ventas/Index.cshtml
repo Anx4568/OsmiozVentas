@@ -1,0 +1,57 @@
+@page
+@model IndexModel
+@{
+    var esAdmin = User.IsInRole(Roles.Admin);
+    ViewData["Title"] = esAdmin ? "Ventas" : "Mis ventas";
+}
+<div class="titulo">
+    <h1>@ViewData["Title"]</h1>
+</div>
+@if (Model.Ventas is { Count: 0 })
+{
+    <p class="vacio">@(esAdmin ? "Todavía no hay ventas registradas." : "Todavía no has vendido entradas.")</p>
+}
+else if (Model.Ventas is not null)
+{
+    <table class="tabla">
+        <thead>
+            <tr>
+                <th scope="col">Ticket</th>
+                <th scope="col">Evento</th>
+                @if (esAdmin)
+                {
+                    <th scope="col">Vendedor</th>
+                }
+                <th scope="col">Vendida</th>
+                <th scope="col" class="numero">Entradas</th>
+                <th scope="col" class="numero">Total</th>
+                <th scope="col">Estado</th>
+                <th scope="col"><span class="solo-lector">Acciones</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var venta in Model.Ventas)
+            {
+                <tr class="@(venta.Anulada ? "anulada" : "")">
+                    <td data-titulo="Ticket" class="serie">@Formato.Serie(venta.Id)</td>
+                    <td data-titulo="Evento">@venta.Evento</td>
+                    @if (esAdmin)
+                    {
+                        <td data-titulo="Vendedor">@venta.Vendedor</td>
+                    }
+                    <td data-titulo="Vendida">@Formato.Fecha(venta.FechaVenta), @Formato.Hora(venta.FechaVenta)</td>
+                    <td data-titulo="Entradas" class="numero">@venta.Cantidad</td>
+                    <td data-titulo="Total" class="numero">@Formato.Soles(venta.ImporteTotal)</td>
+                    <td data-titulo="Estado"><span class="estado @(venta.Anulada ? "estado--anulada" : "")">@venta.Estado</span></td>
+                    <td class="acciones">
+                        <a asp-page="/Ventas/Ticket" asp-route-id="@venta.Id" aria-label="Ver ticket @Formato.Serie(venta.Id)">Ver ticket</a>
+                        @if (esAdmin && !venta.Anulada)
+                        {
+                            <a class="peligro" asp-page="/Ventas/Anular" asp-route-id="@venta.Id" aria-label="Anular venta @Formato.Serie(venta.Id)">Anular</a>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

@@ -55,6 +55,3 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
-
-/// <summary>Visible para WebApplicationFactory en las pruebas.</summary>
-public partial class Program;

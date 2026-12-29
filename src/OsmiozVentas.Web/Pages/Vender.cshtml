@@ -1,0 +1,44 @@
+@page "{id:int}"
+@model VenderModel
+@{
+    ViewData["Title"] = "Vender entradas";
+    var evento = Model.Evento;
+}
+<div class="titulo">
+    <a class="volver" asp-page="/Index">Volver a eventos</a>
+    <h1>Vender entradas</h1>
+</div>
+@if (evento is not null)
+{
+    <article class="boleto boleto--venta @(evento.Estado == EstadoEvento.EnVenta ? "" : "boleto--cerrado")">
+        <div class="boleto__cuerpo">
+            <h2 class="boleto__nombre">@evento.Nombre</h2>
+            <p class="boleto__fecha">@Formato.FechaLarga(evento.FechaEvento)</p>
+            <p class="boleto__precio">@Formato.Soles(evento.PrecioEntrada)</p>
+            <p>Disponibles: <strong>@Formato.Numero(evento.Disponibles) de @Formato.Numero(evento.CapacidadTotal)</strong></p>
+        </div>
+        <div class="boleto__talon">
+            @if (evento.Estado == EstadoEvento.EnVenta)
+            {
+                <form method="post" class="formulario" data-enviar-una-vez data-precio="@evento.PrecioEntrada.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    <div class="campo">
+                        <label asp-for="Cantidad"></label>
+                        <div class="contador">
+                            <button type="button" data-paso="-1" aria-label="Quitar una entrada" hidden>−</button>
+                            <input asp-for="Cantidad" type="number" min="1" max="@evento.Disponibles" step="1" inputmode="numeric" required />
+                            <button type="button" data-paso="1" aria-label="Añadir una entrada" hidden>+</button>
+                        </div>
+                        <span class="campo__error" asp-validation-for="Cantidad"></span>
+                    </div>
+                    <p class="total" data-total hidden>Total <output for="Cantidad"></output></p>
+                    <button class="boton boton--principal" type="submit">Registrar venta</button>
+                </form>
+            }
+            else
+            {
+                <p class="etiqueta">@evento.EstadoTexto</p>
+                <p>No se pueden vender entradas para este evento.</p>
+            }
+        </div>
+    </article>
+}

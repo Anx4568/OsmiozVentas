@@ -1,0 +1,25 @@
+@model EventoDto
+@{
+    var enVenta = Model.Estado == EstadoEvento.EnVenta;
+    var seVende = Model.Estado is EstadoEvento.EnVenta or EstadoEvento.Agotado;
+}
+<article class="boleto @(enVenta ? "" : "boleto--cerrado")">
+    <div class="boleto__cuerpo">
+        <h2 class="boleto__nombre">@Model.Nombre</h2>
+        <p class="boleto__fecha">@Formato.FechaLarga(Model.FechaEvento)</p>
+        <p class="boleto__precio">@Formato.Soles(Model.PrecioEntrada)</p>
+        <progress max="@Model.CapacidadTotal" value="@Model.Vendidas" aria-hidden="true"></progress>
+        <p class="boleto__vendidas">@Formato.Numero(Model.Vendidas) @(Model.Vendidas == 1 ? "vendida" : "vendidas")</p>
+    </div>
+    <div class="boleto__talon">
+        <p class="cupo"><strong>@Formato.Numero(Model.Disponibles)</strong> <span>@(seVende ? "disponibles" : "sin vender") de @Formato.Numero(Model.CapacidadTotal)</span></p>
+        @if (!enVenta)
+        {
+            <p class="etiqueta">@Model.EstadoTexto</p>
+        }
+        else if (User.IsInRole(Roles.Vendedor))
+        {
+            <a class="boton boton--principal" asp-page="/Vender" asp-route-id="@Model.Id" aria-label="Vender entradas para @Model.Nombre">Vender</a>
+        }
+    </div>
+</article>

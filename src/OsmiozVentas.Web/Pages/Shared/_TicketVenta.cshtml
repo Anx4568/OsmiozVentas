@@ -1,0 +1,24 @@
+@model VentaDto
+<article class="boleto boleto--ticket @(Model.Anulada ? "boleto--anulado" : "")">
+    <div class="boleto__cuerpo">
+        <p class="serie">@Formato.Serie(Model.Id)</p>
+        <h2 class="boleto__nombre">@Model.Evento</h2>
+        <p class="boleto__fecha">@Formato.FechaLarga(Model.FechaEvento)</p>
+        <dl class="datos">
+            <div><dt>Vendedor</dt><dd>@Model.Vendedor</dd></div>
+            <div><dt>Vendida</dt><dd>@Formato.Fecha(Model.FechaVenta), @Formato.Hora(Model.FechaVenta)</dd></div>
+            @if (Model.FechaAnulacion is { } anulacion)
+            {
+                <div><dt>Anulada</dt><dd>@Formato.Fecha(anulacion), @Formato.Hora(anulacion)</dd></div>
+            }
+        </dl>
+        @if (Model.Anulada)
+        {
+            <p class="sello">Anulada</p>
+        }
+    </div>
+    <div class="boleto__talon">
+        <p class="cupo"><strong>@Model.Cantidad</strong> <span>@(Model.Cantidad == 1 ? "entrada" : "entradas")</span></p>
+        <p class="total">Total <strong>@Formato.Soles(Model.ImporteTotal)</strong></p>
+    </div>
+</article>

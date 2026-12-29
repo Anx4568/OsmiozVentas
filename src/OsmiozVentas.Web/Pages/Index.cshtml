@@ -1,6 +1,20 @@
 @page
+@model IndexModel
 @{
-    ViewData["Title"] = "Inicio";
+    ViewData["Title"] = "Eventos";
 }
-<h1>OsmiozVentas</h1>
-<p>Venta de entradas para eventos.</p>
+<div class="titulo">
+    <h1>Eventos</h1>
+</div>
+@if (Model.Eventos is { Count: 0 })
+{
+    <p class="vacio">Todavía no hay eventos.</p>
+}
+<ul class="eventos">
+    @foreach (var evento in Model.Eventos ?? [])
+    {
+        <li>
+            <partial name="_BoletoEvento" model="evento" />
+        </li>
+    }
+</ul>

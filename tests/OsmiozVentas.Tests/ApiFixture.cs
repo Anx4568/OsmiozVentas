@@ -4,6 +4,7 @@ using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.SqlClient;
+using OsmiozVentas.Api.Controllers;
 using OsmiozVentas.Api.Dtos;
 
 namespace OsmiozVentas.Tests;
@@ -12,7 +13,7 @@ namespace OsmiozVentas.Tests;
 /// Levanta la API contra una base SQL Server propia, creada con los scripts de /database
 /// y eliminada al terminar. Cada clase de pruebas recibe la suya, así no se interfieren.
 /// </summary>
-public sealed class ApiFixture : WebApplicationFactory<Program>, IAsyncLifetime
+public sealed class ApiFixture : WebApplicationFactory<AuthController>, IAsyncLifetime
 {
     public const string ClaveJwt = "clave-solo-para-pruebas-automatizadas-0123456789";
 

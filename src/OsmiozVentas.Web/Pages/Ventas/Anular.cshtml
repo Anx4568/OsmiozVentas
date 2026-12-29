@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model AnularModel
+@{
+    ViewData["Title"] = "Anular venta";
+}
+<div class="titulo">
+    <a class="volver" asp-page="/Ventas/Index">Volver a ventas</a>
+    <h1>Anular venta</h1>
+</div>
+@if (Model.Venta is { } venta)
+{
+    @if (!venta.Anulada)
+    {
+        <p>@(venta.Cantidad == 1 ? "Se devolverá 1 entrada" : $"Se devolverán {venta.Cantidad} entradas") al cupo del evento. Una venta anulada no se puede volver a activar.</p>
+    }
+    <partial name="_TicketVenta" model="venta" />
+    @if (!venta.Anulada)
+    {
+        <form method="post" class="botonera" data-enviar-una-vez>
+            <a class="boton boton--discreto" asp-page="/Ventas/Index">Conservar venta</a>
+            <button class="boton boton--peligro" type="submit">Anular venta</button>
+        </form>
+    }
+}

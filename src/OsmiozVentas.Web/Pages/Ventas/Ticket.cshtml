@@ -1,0 +1,24 @@
+@page "{id:int}"
+@model TicketModel
+@{
+    ViewData["Title"] = "Ticket de venta";
+}
+<div class="titulo">
+    <a class="volver" asp-page="/Ventas/Index">Volver a @(User.IsInRole(Roles.Admin) ? "ventas" : "mis ventas")</a>
+    <h1>Ticket de venta</h1>
+</div>
+@if (Model.Venta is { } venta)
+{
+    <partial name="_TicketVenta" model="venta" />
+    <div class="botonera">
+        <button class="boton boton--discreto" type="button" data-imprimir hidden>Imprimir</button>
+        @if (User.IsInRole(Roles.Admin) && !venta.Anulada)
+        {
+            <a class="boton boton--discreto" asp-page="/Ventas/Anular" asp-route-id="@venta.Id">Anular venta</a>
+        }
+        else if (User.IsInRole(Roles.Vendedor))
+        {
+            <a class="boton boton--principal" asp-page="/Index">Seguir vendiendo</a>
+        }
+    </div>
+}

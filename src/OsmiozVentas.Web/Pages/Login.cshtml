@@ -1,0 +1,24 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Iniciar sesión";
+}
+<section class="acceso">
+    <div class="panel">
+        <h1>Osmioz<span>Ventas</span></h1>
+        <p>Inicia sesión para vender entradas o administrar las ventas.</p>
+        <form method="post" class="formulario" data-enviar-una-vez>
+            <div class="campo">
+                <label asp-for="NombreUsuario"></label>
+                <input asp-for="NombreUsuario" autocomplete="username" autocapitalize="none" spellcheck="false" required />
+                <span class="campo__error" asp-validation-for="NombreUsuario"></span>
+            </div>
+            <div class="campo">
+                <label asp-for="Password"></label>
+                <input asp-for="Password" autocomplete="current-password" required />
+                <span class="campo__error" asp-validation-for="Password"></span>
+            </div>
+            <button class="boton boton--principal" type="submit">Iniciar sesión</button>
+        </form>
+    </div>
+</section>

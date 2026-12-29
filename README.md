@@ -58,13 +58,24 @@ Para usar otro SQL Server, cambia `ConnectionStrings:OsmiozVentas` con el mismo 
 
 La respuesta incluye `token`, que se envía en las demás peticiones como `Authorization: Bearer <token>`.
 
+## Interfaz web
+
+Con la API en marcha, en otra terminal:
+
+```
+dotnet run --project src/OsmiozVentas.Web
+```
+
+Abre `http://localhost:5200` e inicia sesión con un usuario de prueba. Si la API usa otra dirección, cambia `Api:Url` en `appsettings.json` de la web.
+
 ## Pruebas
 
 ```
 dotnet test
 ```
 
-Usan SQL Server real: cada clase crea una base temporal con los scripts de `database` y la elimina al terminar.
-Por defecto usan LocalDB; para otro servidor, define `OSMIOZ_TEST_SQL` con su cadena de conexión.
+Las de la API usan SQL Server real: cada clase crea una base temporal con los scripts de `database` y la elimina al terminar.
+Las de la web simulan la API.
+Por defecto se usa LocalDB; para otro servidor, define `OSMIOZ_TEST_SQL` con su cadena de conexión.
 
 En construcción: la guía completa se añade a medida que avanza el proyecto.

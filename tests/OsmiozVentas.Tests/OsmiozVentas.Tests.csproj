@@ -21,6 +21,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\OsmiozVentas.Api\OsmiozVentas.Api.csproj" />
+    <ProjectReference Include="..\..\src\OsmiozVentas.Web\OsmiozVentas.Web.csproj" />
   </ItemGroup>
 
   <ItemGroup>

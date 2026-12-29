@@ -1,10 +1,582 @@
-*,
-*::before,
-*::after {
-    box-sizing: border-box;
+/* OsmiozVentas: tarjetas blancas tipo boleto sobre fondo gris verdoso. */
+:root {
+    --fondo: #e7edea;
+    --blanco: #fff;
+    --tinta: #12261f;
+    --suave: #4d5c56;
+    --verde: #17463a;
+    --amarillo: #f4c02f;
+    --gris: #ccd8d2;
+    --linea: #d5ddd9;
+    --borde: #6d7d76;
+    --rojo: #a4221c;
+    --titulos: Bahnschrift, "Arial Narrow", "Segoe UI", sans-serif;
 }
 
+/* ---------- Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+/* El atributo hidden gana aunque una clase defina display. */
+[hidden] { display: none !important; }
 body {
     margin: 0;
-    font-family: system-ui, sans-serif;
+    background: var(--fondo);
+    color: var(--tinta);
+    font: 1rem/1.5 "Segoe UI", system-ui, sans-serif;
+}
+main {
+    max-width: 74rem;
+    margin: 0 auto;
+    padding: 2rem 1rem 3rem;
+}
+main:has(.boleto--venta, .boleto--ticket) { max-width: 50rem; }
+main:focus { outline: none; }
+h1, h2 {
+    font-family: var(--titulos);
+    font-stretch: condensed;
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+}
+h1 {
+    margin: 0;
+    font-size: 2.25rem;
+}
+a {
+    color: var(--verde);
+    text-underline-offset: 0.2em;
+}
+:focus-visible {
+    outline: 3px solid #0a57b0;
+    outline-offset: 2px;
+}
+.solo-lector {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+.saltar {
+    position: absolute;
+    top: -5rem;
+    left: 0.5rem;
+    z-index: 1;
+    padding: 0.625rem 1rem;
+    background: var(--blanco);
+}
+.saltar:focus { top: 0.5rem; }
+.titulo { margin-bottom: 1.5rem; }
+.volver {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.volver::before {
+    content: "←";
+    margin-right: 0.375rem;
+}
+.vacio {
+    padding: 2rem 1rem;
+    background: var(--blanco);
+    border-radius: 8px;
+    text-align: center;
+}
+
+/* ---------- Cabecera ---------- */
+.cabecera {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 2rem;
+    padding: 0.5rem max(1rem, calc((100% - 72rem) / 2));
+    background: var(--blanco);
+    border-bottom: 1px solid var(--linea);
+}
+.marca, .menu a, .volver, .sesion {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.marca {
+    color: var(--tinta);
+    font: 700 1.5rem var(--titulos);
+    font-stretch: condensed;
+    text-decoration: none;
+}
+.menu {
+    display: flex;
+    gap: 0.25rem;
+    margin-right: auto;
+}
+.menu a {
+    padding: 0 0.75rem;
+    border-bottom: 3px solid transparent;
+    color: var(--suave);
+    text-decoration: none;
+}
+.menu a:hover, .menu a[aria-current=page] {
+    border-color: var(--verde);
+    color: var(--tinta);
+}
+.menu a[aria-current=page] { font-weight: 700; }
+.sesion { gap: 0.75rem; }
+.sesion__usuario {
+    line-height: 1.25;
+    text-align: right;
+}
+.sesion__usuario small {
+    display: block;
+    color: var(--suave);
+}
+
+/* ---------- Botones ---------- */
+.boton {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.5rem 1.25rem;
+    border: 1px solid var(--verde);
+    border-radius: 4px;
+    background: transparent;
+    color: var(--verde);
+    font: 600 1rem "Segoe UI", system-ui, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+.boton:hover { background: var(--blanco); }
+.boton--principal, .boton--principal:hover {
+    background: var(--verde);
+    color: var(--blanco);
+}
+.boton--principal:hover { background: #0e3128; }
+.boton--peligro, .boton--peligro:hover {
+    border-color: var(--rojo);
+    background: var(--rojo);
+    color: var(--blanco);
+}
+.boton:disabled, .boton[aria-disabled=true], .contador button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+.botonera {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+/* ---------- Avisos: color, símbolo y forma distintos ---------- */
+.aviso {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    margin: 0 0 1.5rem;
+    padding: 0.875rem 1rem;
+    border-radius: 6px;
+    color: var(--blanco);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+.aviso::before {
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    border: 2px solid;
+    line-height: 1.75rem;
+    text-align: center;
+}
+.aviso--exito { background: var(--verde); }
+.aviso--exito::before {
+    content: "✓";
+    border-radius: 50%;
+}
+.aviso--error { background: var(--rojo); }
+.aviso--error::before { content: "!"; }
+
+/* ---------- Boleto: cuerpo + troquel + talón ---------- */
+.eventos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 29rem), 1fr));
+    gap: 1.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.boleto {
+    --muesca: 0.5rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--talon, 10.5rem);
+    height: 100%;
+}
+/* Cada mitad recorta un cuarto de círculo en las esquinas que tocan el troquel. */
+.boleto__cuerpo, .boleto__talon {
+    --corte: transparent var(--muesca), #000 calc(var(--muesca) + 0.5px);
+    min-width: 0;
+    padding: 1.25rem 1.5rem;
+}
+.boleto__cuerpo {
+    border-radius: 8px 0 0 8px;
+    background: var(--blanco);
+    mask: radial-gradient(circle at 100% 0, var(--corte)) top / 100% 51% no-repeat,
+          radial-gradient(circle at 100% 100%, var(--corte)) bottom / 100% 51% no-repeat;
+}
+.boleto__talon {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem;
+    padding-inline: 1rem;
+    border-radius: 0 8px 8px 0;
+    background: var(--amarillo);
+    text-align: center;
+    mask: radial-gradient(circle at 0 0, var(--corte)) top / 100% 51% no-repeat,
+          radial-gradient(circle at 0 100%, var(--corte)) bottom / 100% 51% no-repeat;
+}
+.boleto__talon::before {
+    content: "";
+    position: absolute;
+    inset: var(--muesca) auto var(--muesca) 0;
+    border-left: 2px dotted rgb(18 38 31 / 0.3);
+}
+.boleto--cerrado .boleto__talon, .boleto--anulado .boleto__talon { background: var(--gris); }
+.boleto__nombre {
+    margin: 0 0 0.25rem;
+    font-size: 1.5rem;
+}
+.boleto__fecha, .boleto__vendidas {
+    margin: 0;
+    color: var(--suave);
+    font-size: 0.875rem;
+}
+.boleto__precio {
+    margin: 0.75rem 0;
+    font: 700 1.5rem var(--titulos);
+}
+progress {
+    display: block;
+    width: 100%;
+    height: 6px;
+    margin-bottom: 0.375rem;
+    appearance: none;
+    border: 0;
+    background: var(--linea);
+}
+progress::-webkit-progress-bar { background: var(--linea); }
+progress::-webkit-progress-value { background: var(--verde); }
+progress::-moz-progress-bar { background: var(--verde); }
+.cupo {
+    margin: 0;
+    line-height: 1.3;
+}
+.cupo strong {
+    display: block;
+    font: 700 2.5rem/1.1 var(--titulos);
+    font-stretch: condensed;
+}
+.cupo span { font-size: 0.875rem; }
+.boleto__talon > .boton { align-self: stretch; }
+.etiqueta {
+    margin: 0;
+    font-weight: 700;
+}
+
+/* ---------- Acceso ---------- */
+main:has(.acceso) {
+    max-width: 28rem;
+    padding-top: 8vh;
+}
+.panel {
+    padding: 2rem 1.5rem;
+    border-radius: 8px;
+    background: var(--blanco);
+}
+.panel h1 {
+    font-size: clamp(2rem, 11vw, 2.75rem);
+    white-space: nowrap;
+}
+
+/* ---------- Venta y comprobante ---------- */
+.boleto--venta { --talon: 18rem; }
+.boleto--venta .formulario { align-self: stretch; }
+.boleto--venta .campo { justify-items: center; }
+.total { margin: 0; }
+.total strong, .total output {
+    display: block;
+    font: 700 1.625rem var(--titulos);
+    white-space: nowrap;
+}
+.boleto--ticket {
+    --talon: 12rem;
+    height: auto;
+}
+.serie, .tabla td.numero {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+p.serie {
+    margin: 0 0 0.25rem;
+    color: var(--suave);
+}
+.datos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    margin: 1.25rem 0 0;
+}
+.datos dt {
+    color: var(--suave);
+    font-size: 0.8125rem;
+}
+.datos dd {
+    margin: 0;
+    font-weight: 600;
+}
+/* El sello va en su propia línea para no tapar datos. */
+.sello {
+    width: fit-content;
+    margin: 0.5rem 0 0 auto;
+    padding: 0 0.875rem;
+    border: 3px solid var(--rojo);
+    border-radius: 4px;
+    color: var(--rojo);
+    font: 700 1.75rem var(--titulos);
+    text-transform: uppercase;
+    transform: rotate(-6deg);
+}
+.boleto--anulado .total strong, .tabla .anulada [data-titulo=Total] { text-decoration: line-through; }
+
+/* ---------- Formularios, filtros y paginación ---------- */
+.formulario {
+    display: grid;
+    gap: 1rem;
+}
+.campo {
+    display: grid;
+    gap: 0.25rem;
+    min-width: 0;
+}
+.campo label {
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+input:not([type=checkbox], [type=radio]), select, textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--borde);
+    border-radius: 4px;
+    background: var(--blanco);
+    color: var(--tinta);
+    font: inherit;
+}
+input[type=checkbox], input[type=radio] {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--verde);
+}
+label:has(input[type=checkbox]) {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+}
+input.input-validation-error:not([type=checkbox]) {
+    border: 2px solid var(--rojo);
+    background: #fdeceb;
+}
+.campo__error {
+    color: #86130e;
+    font-size: 0.875rem;
+    font-weight: 700;
+}
+.campo__error:empty { display: none; }
+.contador {
+    display: flex;
+    justify-content: center;
+    gap: 0.375rem;
+}
+.contador input {
+    max-width: 7rem;
+    border-color: var(--verde) !important;
+    min-width: 0;
+    appearance: textfield;
+    text-align: center;
+    font-weight: 700 !important;
+}
+.contador input::-webkit-inner-spin-button { appearance: none; }
+.contador button {
+    flex: none;
+    width: 44px;
+    border: 1px solid var(--verde);
+    border-radius: 4px;
+    background: var(--blanco);
+    color: var(--tinta);
+    font-size: 1.375rem;
+    cursor: pointer;
+}
+.filtros, .paginacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 0.75rem;
+}
+.filtros { margin-bottom: 1.5rem; }
+.filtros .campo { flex: 1 1 10rem; }
+.filtros .campo:first-of-type { flex-grow: 3; }
+.filtros > a:not(.boton) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+}
+.paginacion {
+    justify-content: center;
+    align-items: center;
+    margin-top: 2rem;
+    padding: 0;
+    list-style: none;
+}
+.paginacion :is(a, [aria-current=page], [aria-disabled=true]) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    border: 1px solid var(--verde);
+    border-radius: 4px;
+    text-decoration: none;
+}
+.paginacion [aria-current=page] {
+    background: var(--verde);
+    color: var(--blanco);
+}
+.paginacion [aria-disabled=true] { opacity: 0.5; }
+
+/* ---------- Tabla de ventas ---------- */
+.tabla {
+    width: 100%;
+    border-collapse: collapse;
+    border-radius: 8px;
+    background: var(--blanco);
+}
+.tabla th, .tabla td {
+    padding: 0.625rem 0.75rem;
+    border-bottom: 1px solid var(--linea);
+    text-align: left;
+}
+.tabla th {
+    color: var(--suave);
+    font-size: 0.875rem;
+}
+.tabla .numero {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+.tabla .anulada { color: var(--suave); }
+.estado--anulada {
+    color: var(--rojo);
+    font-weight: 700;
+}
+.acciones { white-space: nowrap; }
+.acciones a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+}
+.acciones .peligro { color: var(--rojo); }
+
+/* En pantallas estrechas cada fila de la tabla es una tarjeta. */
+@media (max-width: 62rem) {
+    .tabla, .tabla tbody, .tabla tr, .tabla td { display: block; }
+    .tabla { background: none; }
+    .tabla thead { display: none; }
+    .tabla tr {
+        margin-bottom: 1rem;
+        padding: 0.5rem 0;
+        border-radius: 8px;
+        background: var(--blanco);
+    }
+    .tabla td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        padding: 0.25rem 1rem;
+        border: 0;
+        text-align: right;
+        overflow-wrap: anywhere;
+    }
+    .tabla td::before {
+        content: attr(data-titulo);
+        flex: none;
+        color: var(--suave);
+        font-size: 0.875rem;
+    }
+    .tabla .acciones { justify-content: flex-end; }
+}
+
+/* En móvil el talón baja y el troquel es horizontal. */
+@media (max-width: 37.5rem) {
+    .cabecera {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 0.75rem;
+    }
+    .marca { font-size: 1.25rem; }
+    .sesion { display: contents; }
+    .sesion__usuario {
+        grid-area: 2 / 1;
+        text-align: left;
+        font-size: 0.875rem;
+    }
+    .sesion__usuario small { display: inline; }
+    .sesion__usuario small::before { content: "· "; }
+    .sesion .boton {
+        grid-area: 1 / 2 / span 2;
+        align-self: center;
+    }
+    .menu {
+        grid-area: 3 / 1 / auto / -1;
+        margin: 0;
+    }
+    .boleto {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+    }
+    .boleto__cuerpo {
+        border-radius: 8px 8px 0 0;
+        mask: radial-gradient(circle at 0 100%, var(--corte)) left / 51% 100% no-repeat,
+              radial-gradient(circle at 100% 100%, var(--corte)) right / 51% 100% no-repeat;
+    }
+    .boleto__talon {
+        border-radius: 0 0 8px 8px;
+        mask: radial-gradient(circle at 0 0, var(--corte)) left / 51% 100% no-repeat,
+              radial-gradient(circle at 100% 0, var(--corte)) right / 51% 100% no-repeat;
+    }
+    .boleto__talon::before {
+        inset: 0 var(--muesca) auto;
+        border-left: 0;
+        border-top: 2px dotted rgb(18 38 31 / 0.3);
+    }
+}
+
+/* Impresión: solo el ticket. */
+@media print {
+    body {
+        background: none;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+    }
+    main {
+        max-width: none !important;
+        padding: 0;
+    }
+    .cabecera, .saltar, main:has(.boleto--ticket) > :not(.boleto--ticket) { display: none !important; }
+    .boleto__cuerpo, .boleto__talon {
+        mask: none;
+        border: 1px solid var(--borde);
+    }
 }

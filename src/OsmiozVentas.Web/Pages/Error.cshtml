@@ -1,6 +1,10 @@
 @page
 @{
-    ViewData["Title"] = "Error";
+    var noExiste = HttpContext.Request.Query["codigo"] == "404";
+    ViewData["Title"] = noExiste ? "Página no encontrada" : "Error";
 }
-<h1>Algo salió mal</h1>
-<p>No pudimos completar la operación. Vuelve a intentarlo en unos minutos.</p>
+<div class="titulo">
+    <h1>@(noExiste ? "Esta página no existe" : "Algo salió mal")</h1>
+</div>
+<p>@(noExiste ? "Revisa la dirección o vuelve a los eventos." : "No pudimos completar la operación. Vuelve a intentarlo en unos minutos.")</p>
+<p><a class="boton boton--principal" asp-page="/Index">Ver eventos</a></p>
