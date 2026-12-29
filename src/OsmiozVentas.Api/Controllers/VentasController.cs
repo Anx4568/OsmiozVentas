@@ -9,13 +9,14 @@ namespace OsmiozVentas.Api.Controllers;
 [ApiController]
 [Route("api/ventas")]
 [Authorize(Roles = $"{Roles.Admin},{Roles.Vendedor}")]
-public class VentasController(VentaService ventas) : ControllerBase
+public class VentasController(VentaService ventas, ILogger<VentasController> logger) : ControllerBase
 {
     private int UsuarioId => int.Parse(User.FindFirst("sub")!.Value);
 
     /// <summary>El Admin ve todas las ventas; el Vendedor, solo las suyas.</summary>
     private int? FiltroVendedor => User.IsInRole(Roles.Admin) ? null : UsuarioId;
 
+    /// <summary>Registra una venta a nombre del vendedor del token. Solo Vendedor.</summary>
     [HttpPost]
     [Authorize(Roles = Roles.Vendedor)]
     [ProducesResponseType<VentaDto>(StatusCodes.Status201Created)]
@@ -28,9 +29,14 @@ public class VentasController(VentaService ventas) : ControllerBase
 
         if (registro.Resultado == ResultadoVenta.Registrada)
         {
+            logger.LogInformation("Venta {VentaId} registrada: {Cantidad} entradas del evento {EventoId}, vendedor {VendedorId}",
+                registro.VentaId, request.Cantidad, request.EventoId, UsuarioId);
             var venta = await ventas.ObtenerAsync(registro.VentaId!.Value, UsuarioId, ct);
             return CreatedAtAction(nameof(Obtener), new { id = venta!.Id }, venta);
         }
+
+        logger.LogWarning("Venta rechazada por {Motivo}: {Cantidad} entradas del evento {EventoId}, vendedor {VendedorId}",
+            registro.Resultado, request.Cantidad, request.EventoId, UsuarioId);
 
         var (codigo, motivo) = registro.Resultado switch
         {
@@ -44,11 +50,13 @@ public class VentasController(VentaService ventas) : ControllerBase
         return Problem(statusCode: codigo, title: motivo);
     }
 
+    /// <summary>Lista las ventas: el Vendedor ve las suyas y el Admin, todas.</summary>
     [HttpGet]
     [ProducesResponseType<List<VentaDto>>(StatusCodes.Status200OK)]
     public async Task<ActionResult<List<VentaDto>>> Listar(CancellationToken ct) =>
         await ventas.ListarAsync(FiltroVendedor, ct);
 
+    /// <summary>Devuelve una venta. Una ajena responde 404, igual que si no existiera.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<VentaDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -60,7 +68,7 @@ public class VentasController(VentaService ventas) : ControllerBase
             : venta;
     }
 
-    /// <summary>POST y no DELETE: la venta no se borra, cambia de estado y sigue consultable.</summary>
+    /// <summary>Anula una venta y devuelve sus entradas al cupo; la venta no se borra. Solo Admin.</summary>
     [HttpPost("{id:int}/anulacion")]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<VentaDto>(StatusCodes.Status200OK)]
@@ -74,9 +82,11 @@ public class VentasController(VentaService ventas) : ControllerBase
         if (venta is null)
             return Problem(statusCode: StatusCodes.Status404NotFound, title: "La venta no existe.");
 
-        return anulada
-            ? venta
-            : Problem(statusCode: StatusCodes.Status409Conflict, title: "La venta ya estaba anulada.");
+        if (!anulada)
+            return Problem(statusCode: StatusCodes.Status409Conflict, title: "La venta ya estaba anulada.");
+
+        logger.LogInformation("Venta {VentaId} anulada por el admin {AdminId}", id, UsuarioId);
+        return venta;
     }
 
     private static string MensajeSinCupo(int disponibles) => disponibles switch

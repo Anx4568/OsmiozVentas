@@ -11,12 +11,14 @@ namespace OsmiozVentas.Api.Controllers;
 [Authorize(Roles = $"{Roles.Admin},{Roles.Vendedor}")]
 public class EventosController(EventoService eventos) : ControllerBase
 {
+    /// <summary>Lista eventos con sus entradas disponibles, filtrados y por páginas.</summary>
     [HttpGet]
     [ProducesResponseType<PaginaDto<EventoDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<PaginaDto<EventoDto>>> Listar([FromQuery] FiltroEventos filtro, CancellationToken ct) =>
         await eventos.ListarAsync(filtro, ct);
 
+    /// <summary>Devuelve un evento.</summary>
     [HttpGet("{id:int}")]
     [ProducesResponseType<EventoDto>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
@@ -28,6 +30,7 @@ public class EventosController(EventoService eventos) : ControllerBase
             : evento;
     }
 
+    /// <summary>Crea un evento activo. Solo Admin.</summary>
     [HttpPost]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<EventoDto>(StatusCodes.Status201Created)]
@@ -40,6 +43,7 @@ public class EventosController(EventoService eventos) : ControllerBase
             : CreatedAtAction(nameof(Obtener), new { id }, await eventos.ObtenerAsync(id.Value, ct));
     }
 
+    /// <summary>Edita un evento. La capacidad no puede bajar de lo vendido. Solo Admin.</summary>
     [HttpPut("{id:int}")]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType<EventoDto>(StatusCodes.Status200OK)]
@@ -59,7 +63,7 @@ public class EventosController(EventoService eventos) : ControllerBase
         };
     }
 
-    /// <summary>Activa o desactiva. Los eventos no se borran porque sus ventas los necesitan.</summary>
+    /// <summary>Activa o desactiva un evento; no se borran porque sus ventas los necesitan. Solo Admin.</summary>
     [HttpPatch("{id:int}/estado")]
     [Authorize(Roles = Roles.Admin)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
