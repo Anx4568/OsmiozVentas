@@ -38,3 +38,29 @@ public record GuardarEventoRequest(
 }
 
 public record CambiarEstadoRequest([Required(ErrorMessage = "Indica si el evento queda activo.")] bool? Activo);
+
+/// <summary>Filtros opcionales de la consulta de eventos. Las fechas son UTC.</summary>
+public class FiltroEventos : IValidatableObject
+{
+    /// <summary>Parte del nombre, sin distinguir mayúsculas ni tildes.</summary>
+    [StringLength(150, ErrorMessage = "El nombre admite hasta 150 caracteres.")]
+    public string? Nombre { get; set; }
+
+    /// <summary>Incluye los eventos de este instante en adelante.</summary>
+    public DateTime? Desde { get; set; }
+
+    /// <summary>Límite final, sin incluirlo.</summary>
+    public DateTime? Hasta { get; set; }
+
+    [Range(1, 1_000_000, ErrorMessage = "La página debe ser 1 o mayor.")]
+    public int Pagina { get; set; } = 1;
+
+    [Range(1, 50, ErrorMessage = "El tamaño de página debe estar entre 1 y 50.")]
+    public int Tamano { get; set; } = 10;
+
+    public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+    {
+        if (Desde >= Hasta)
+            yield return new ValidationResult("La fecha inicial debe ser anterior a la final.", [nameof(Desde)]);
+    }
+}

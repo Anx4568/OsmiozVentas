@@ -12,9 +12,10 @@ namespace OsmiozVentas.Api.Controllers;
 public class EventosController(EventoService eventos) : ControllerBase
 {
     [HttpGet]
-    [ProducesResponseType<List<EventoDto>>(StatusCodes.Status200OK)]
-    public async Task<ActionResult<List<EventoDto>>> Listar(CancellationToken ct) =>
-        await eventos.ListarAsync(ct);
+    [ProducesResponseType<PaginaDto<EventoDto>>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
+    public async Task<ActionResult<PaginaDto<EventoDto>>> Listar([FromQuery] FiltroEventos filtro, CancellationToken ct) =>
+        await eventos.ListarAsync(filtro, ct);
 
     [HttpGet("{id:int}")]
     [ProducesResponseType<EventoDto>(StatusCodes.Status200OK)]

@@ -19,9 +19,9 @@ public class EventosTests(ApiFixture api) : IClassFixture<ApiFixture>
     public async Task Ambos_roles_ven_los_tres_eventos_de_prueba(string usuario)
     {
         var cliente = await api.ClienteAsync(usuario);
-        var eventos = await cliente.GetFromJsonAsync<List<EventoDto>>("/api/eventos");
+        var eventos = (await cliente.GetFromJsonAsync<PaginaDto<EventoDto>>("/api/eventos"))!.Items;
 
-        Assert.Equal(3, eventos!.Count);
+        Assert.Equal(3, eventos.Count);
         Assert.Contains(eventos, e => e is { Activo: true, CapacidadTotal: 5 } && e.FechaEvento > DateTime.UtcNow);
         Assert.Contains(eventos, e => !e.Activo);
         Assert.Contains(eventos, e => e.FechaEvento < DateTime.UtcNow);

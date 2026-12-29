@@ -24,6 +24,11 @@ public record EventoDto(
     public string EstadoTexto => Estado == EstadoEvento.EnVenta ? "En venta" : Estado.ToString();
 }
 
+public record PaginaDto<T>(List<T> Items, int Pagina, int Tamano, int Total)
+{
+    public int Paginas => (Total + Tamano - 1) / Tamano;
+}
+
 public record GuardarEventoRequest(string Nombre, DateTime FechaEvento, decimal PrecioEntrada, int CapacidadTotal);
 
 public enum EstadoEvento { EnVenta, Agotado, Inactivo, Finalizado }

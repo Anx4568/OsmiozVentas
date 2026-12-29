@@ -94,7 +94,7 @@ public sealed class WebTests : IDisposable
         _api.Responder = p =>
         {
             if (p.Method == HttpMethod.Get)
-                return Json(HttpStatusCode.OK, new[] { Evento });
+                return Json(HttpStatusCode.OK, new PaginaDto<EventoDto>([Evento], 1, 10, 1));
             enviado = new StreamReader(p.Content!.ReadAsStream()).ReadToEnd();
             return Json(HttpStatusCode.Created, Evento);
         };
@@ -110,10 +110,30 @@ public sealed class WebTests : IDisposable
     }
 
     [Fact]
+    public async Task Los_dias_elegidos_se_consultan_completos_en_hora_de_Lima()
+    {
+        await IniciarSesionAsync(Roles.Vendedor);
+        string? consulta = null;
+        _api.Responder = p =>
+        {
+            consulta = Uri.UnescapeDataString(p.RequestUri!.Query);
+            return Json(HttpStatusCode.OK, new PaginaDto<EventoDto>([Evento], 1, 10, 25));
+        };
+
+        var html = await LeerAsync(await _navegador.GetAsync("/?Nombre=m%C3%BAsica&Desde=2030-01-15&Hasta=2030-01-15"));
+
+        Assert.Contains("nombre=música", consulta);
+        Assert.Contains("desde=2030-01-15T05:00:00Z", consulta);
+        Assert.Contains("hasta=2030-01-16T05:00:00Z", consulta);
+        Assert.Contains("Página 1 de 3", html);
+        Assert.Contains("Desde=2030-01-15&Hasta=2030-01-15&pagina=2", html);
+    }
+
+    [Fact]
     public async Task El_admin_no_llega_al_formulario_de_venta()
     {
         await IniciarSesionAsync(Roles.Admin);
-        _api.Responder = _ => Json(HttpStatusCode.OK, new[] { Evento });
+        _api.Responder = _ => Json(HttpStatusCode.OK, new PaginaDto<EventoDto>([Evento], 1, 10, 1));
 
         var respuesta = await _navegador.GetAsync("/Vender/1");
 
@@ -124,7 +144,7 @@ public sealed class WebTests : IDisposable
     {
         _api.Responder = p => p.Method == HttpMethod.Post
             ? Json(HttpStatusCode.OK, new LoginResponse("token", DateTime.UtcNow.AddHours(1), "Víctor", rol))
-            : Json(HttpStatusCode.OK, new[] { Evento });
+            : Json(HttpStatusCode.OK, new PaginaDto<EventoDto>([Evento], 1, 10, 1));
         await EnviarAsync("/Login", new() { ["NombreUsuario"] = "usuario", ["Password"] = "clave" });
     }
 

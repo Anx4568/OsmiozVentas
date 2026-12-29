@@ -23,14 +23,39 @@ public class EventoService(VentasDbContext db)
         e.CapacidadTotal - e.Ventas.Where(v => v.Estado == EstadosVenta.Registrada).Sum(v => v.Cantidad),
         e.Activo);
 
-    /// <summary>Primero los próximos, del más cercano al más lejano; al final los pasados.</summary>
-    public Task<List<EventoDto>> ListarAsync(CancellationToken ct) =>
-        db.Eventos.AsNoTracking()
+    // CI_AI: ignora mayúsculas y tildes, para que "musica" encuentre "Música".
+    private const string SinTildes = "Latin1_General_CI_AI";
+
+    /// <summary>
+    /// Primero los próximos, del más cercano al más lejano; al final los pasados.
+    /// El filtro, el orden y la página se resuelven en SQL (WHERE, ORDER BY, OFFSET/FETCH).
+    /// </summary>
+    public async Task<PaginaDto<EventoDto>> ListarAsync(FiltroEventos filtro, CancellationToken ct)
+    {
+        var consulta = db.Eventos.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(filtro.Nombre))
+        {
+            var nombre = filtro.Nombre.Trim();
+            consulta = consulta.Where(e => EF.Functions.Collate(e.Nombre, SinTildes).Contains(nombre));
+        }
+        if (filtro.Desde is { } desde)
+            consulta = consulta.Where(e => e.FechaEvento >= desde);
+        if (filtro.Hasta is { } hasta)
+            consulta = consulta.Where(e => e.FechaEvento < hasta);
+
+        var total = await consulta.CountAsync(ct);
+        var eventos = await consulta
             .OrderBy(e => e.FechaEvento <= DateTime.UtcNow)
             .ThenBy(e => e.FechaEvento)
             .ThenBy(e => e.Id)
+            .Skip((filtro.Pagina - 1) * filtro.Tamano)
+            .Take(filtro.Tamano)
             .Select(ADto)
             .ToListAsync(ct);
+
+        return new PaginaDto<EventoDto>(eventos, filtro.Pagina, filtro.Tamano, total);
+    }
 
     public Task<EventoDto?> ObtenerAsync(int id, CancellationToken ct) =>
         db.Eventos.AsNoTracking()

@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Net;
 using System.Text.Json;
+using Microsoft.AspNetCore.WebUtilities;
 
 namespace OsmiozVentas.Web.Api;
 
@@ -19,8 +21,21 @@ public class ApiClient(HttpClient http, ILogger<ApiClient> logger)
     public Task<Resultado<LoginResponse>> LoginAsync(string nombreUsuario, string password, CancellationToken ct) =>
         EnviarAsync<LoginResponse>(HttpMethod.Post, "api/auth/login", ct, new { nombreUsuario, password }, esLogin: true);
 
-    public Task<Resultado<List<EventoDto>>> EventosAsync(CancellationToken ct) =>
-        EnviarAsync<List<EventoDto>>(HttpMethod.Get, "api/eventos", ct);
+    /// <param name="desde">UTC, incluido.</param>
+    /// <param name="hasta">UTC, excluido.</param>
+    public Task<Resultado<PaginaDto<EventoDto>>> EventosAsync(
+        string? nombre, DateTime? desde, DateTime? hasta, int pagina, CancellationToken ct)
+    {
+        var consulta = new Dictionary<string, string?>
+        {
+            ["nombre"] = nombre,
+            ["desde"] = desde?.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            ["hasta"] = hasta?.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
+            ["pagina"] = pagina.ToString()
+        };
+        var ruta = QueryHelpers.AddQueryString("api/eventos", consulta.Where(c => !string.IsNullOrEmpty(c.Value)));
+        return EnviarAsync<PaginaDto<EventoDto>>(HttpMethod.Get, ruta, ct);
+    }
 
     public Task<Resultado<EventoDto>> EventoAsync(int id, CancellationToken ct) =>
         EnviarAsync<EventoDto>(HttpMethod.Get, $"api/eventos/{id}", ct);
